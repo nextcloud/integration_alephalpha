@@ -26,10 +26,12 @@ declare(strict_types=1);
 namespace OCA\AlephAlpha\Controller;
 
 use OCA\AlephAlpha\AppInfo\Application;
+use OCA\AlephAlpha\AuditLog\Operation;
 use OCA\AlephAlpha\Service\AlephAlphaService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\Security\ICrypto;
@@ -42,6 +44,7 @@ class ConfigController extends Controller {
 		private IConfig $config,
 		private AlephAlphaService $alephAlphaService,
 		private ICrypto $crypto,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -60,6 +63,11 @@ class ConfigController extends Controller {
 			}
 
 			$this->config->setAppValue(Application::APP_ID, $key, $value);
+		}
+		if ($values !== []) {
+			$this->eventDispatcher->dispatchTyped(Operation::AdminConfigUpdated->event('Aleph Alpha admin settings were changed: %s', [
+				'changedKeys' => implode(', ', array_keys($values)),
+			]));
 		}
 		return new DataResponse(null);
 	}

@@ -17,3 +17,11 @@ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud
 ### Admin settings
 
 There is a "Connected accounts" **admin** settings section to set your Aleph Alpha API key.
+
+## Audit log
+
+When the **admin_audit** app is enabled, the app writes these actions to the audit log. On Nextcloud 36 and later, the operation is in the `data.operation` field of the entry.
+
+| Operation | Logged when |
+|---|---|
+| `integration_alephalpha.admin_config.updated` | An admin changed the Aleph Alpha admin settings. Only the names of the changed settings are logged, never the API key. |
